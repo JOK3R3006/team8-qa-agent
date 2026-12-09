@@ -1,0 +1,614 @@
+[
+  {
+    "q": "What is our research question and main finding?",
+    "k": "question main finding story summary headline answer point overall purpose goal what about",
+    "a": "We asked what really drives yearly medical insurance costs. Smoking is the biggest driver: smokers average $32,050 against $8,434 for non-smokers. Smoking combined with a BMI of 30 or more is where costs explode: $41,558 on average.",
+    "s": [
+      1,
+      6,
+      9
+    ],
+    "w": "Avneesh",
+    "backup": false
+  },
+  {
+    "q": "What dataset did we use?",
+    "k": "dataset data source kaggle insurance csv rows columns records fields size how many people variables",
+    "a": "A public Kaggle dataset of medical insurance costs, insurance.csv: 1,338 people and 7 fields. The six predictors are age (18–64), sex, BMI, number of children, smoker and region (four US regions), and the outcome is yearly medical expenses. There were no missing values, so no cleaning was needed. We analyzed it in Python.",
+    "s": [
+      2
+    ],
+    "w": "Avneesh",
+    "backup": false
+  },
+  {
+    "q": "What are the data types of our variables?",
+    "k": "data types continuous nominal binary categorical ordinal numeric count variable type",
+    "a": "Age, BMI and expenses are continuous. Sex and region are nominal. Smoker is binary. Children is a count. Text variables were turned into dummy variables before modeling.",
+    "s": [
+      2
+    ],
+    "w": "Avneesh",
+    "backup": false
+  },
+  {
+    "q": "How did we prepare the data / what are dummy variables?",
+    "k": "dummy dummies get_dummies drop_first baseline reference category encoding prepare preparation cleaning one-hot",
+    "a": "We used pd.get_dummies with drop_first=True. One level of each categorical variable is dropped and becomes the baseline: female, non-smoker and northeast. Each coefficient is read as the difference from that baseline.",
+    "s": [
+      2,
+      8
+    ],
+    "w": "Avneesh",
+    "backup": false
+  },
+  {
+    "q": "What do expenses look like overall?",
+    "k": "distribution histogram skewed skew outcome expenses mean median average range max min",
+    "a": "Expenses are strongly right-skewed: most people have modest costs and a few have very high ones. The mean is $13,270 and the median $9,382, ranging from $1,122 to $63,770.",
+    "s": [
+      2,
+      4
+    ],
+    "w": "Avneesh",
+    "backup": false
+  },
+  {
+    "q": "How much more do smokers spend?",
+    "k": "smokers spend more smoker non-smoker difference ratio 3.8 times four times gap average cost smoking pay paid charged",
+    "a": "Smokers average $32,050 a year (median $34,456) against $8,434 for non-smokers (median $7,345), about 3.8 times as much. Smokers are 274 of the 1,338 people, about 20%.",
+    "s": [
+      2,
+      4
+    ],
+    "w": "Avneesh",
+    "backup": false
+  },
+  {
+    "q": "Does region matter?",
+    "k": "region regions northeast northwest southeast southwest geography location",
+    "a": "Only a little. Region means range from about $12,350 (southwest) to $14,735 (southeast). In the baseline regression, southeast and southwest are slightly lower than northeast (p = 0.03 and 0.045) and northwest is not significant. Region importance in the boosting model is near zero.",
+    "s": [
+      2,
+      4,
+      7,
+      8
+    ],
+    "w": "Avneesh",
+    "backup": false
+  },
+  {
+    "q": "What does the age scatter show?",
+    "k": "three bands age scatter plot bands layers age effect",
+    "a": "Every group slopes upward, so older people cost more whether they smoke or not. Non-smokers form the low band. Smokers split into two separate groups, around $20K and around $40K, at every age. Age can’t explain that split. BMI does: obese smokers are the $40K group.",
+    "s": [
+      5
+    ],
+    "w": "Monodeep",
+    "backup": false
+  },
+  {
+    "q": "Why did we split BMI at 30?",
+    "k": "why bmi 30 threshold cutoff obesity obese split cut point bmi30",
+    "a": "30 is the clinical obesity cutoff, and the data supports it: smokers' costs jump right around a BMI of 30. The decision tree, which we never told about 30, independently split smokers at BMI 30.15. The threshold model (R² 0.864) also fit better than the continuous-BMI interaction model (R² 0.841).",
+    "s": [
+      3,
+      6
+    ],
+    "w": "Dev",
+    "backup": false
+  },
+  {
+    "q": "Does BMI matter for non-smokers?",
+    "k": "bmi non-smokers nonsmokers matter effect obesity without smoking",
+    "a": "Barely. Non-smokers cost $7,977 below BMI 30 and $8,843 at 30 or above, a gap of about $866. In Model 2 the BMI 30+ dummy for non-smokers is about −$863. In the continuous model BMI alone is not significant (p = 0.36).",
+    "s": [
+      3,
+      6,
+      8
+    ],
+    "w": "Dev",
+    "backup": false
+  },
+  {
+    "q": "What does the BMI chart (main finding) show?",
+    "k": "headline chart bar four groups smoker bmi 41558 21363 explode double nearly",
+    "a": "Mean expenses for four groups: non-smoker under 30 $7,977, non-smoker 30+ $8,843, smoker under 30 $21,363, smoker 30+ $41,558. A smoker at BMI 30+ costs about 1.9 times a smoker under 30. The bars start at $0 and are drawn to scale, so the lie factor is 1 (Tufte).",
+    "s": [
+      6
+    ],
+    "w": "Monodeep",
+    "backup": false
+  },
+  {
+    "q": "Why are the correlations so weak if BMI matters?",
+    "k": "correlation heatmap weak 0.20 0.30 why low correlation matrix",
+    "a": "Correlations average over everyone. BMI’s correlation with cost is only 0.20 (age 0.30, children 0.07) because BMI matters strongly for smokers and barely for non-smokers. A simple correlation can’t see groups or interactions, which is why we split the data on slide 6 and added the interaction term on slide 8. Smoking isn’t in the heatmap because it’s a yes/no variable.",
+    "s": [
+      3,
+      6
+    ],
+    "w": "Dev",
+    "backup": false
+  },
+  {
+    "q": "What is an interaction effect?",
+    "k": "interaction effect term definition what is x1 x2 multiply depends moderation",
+    "a": "An interaction means one variable's effect depends on another's level. Here BMI's effect depends on smoking: near zero for non-smokers and large for smokers. We modeled it with the term smoker × BMI 30+. That is different from a control variable, which only holds another factor constant.",
+    "s": [
+      3,
+      6,
+      8
+    ],
+    "w": "Dev",
+    "backup": false
+  },
+  {
+    "q": "What did the baseline regression (Model 1) show?",
+    "k": "model 1 baseline ols regression results coefficients r2 r-squared 0.751 linear p-value p value values significant significance smoker coefficient",
+    "a": "Model 1 (OLS, all six predictors, no interaction) has R² 0.751, adjusted R² 0.749, AIC 27,110. Holding other variables constant: smoker +$23,848, age +$257 per year, BMI +$339 per point, each child +$476 (all p ≤ 0.001). Sex (p = 0.69) and northwest (p = 0.46) are not significant.",
+    "s": [
+      8
+    ],
+    "w": "Rajveer",
+    "backup": false
+  },
+  {
+    "q": "Is sex significant?",
+    "k": "sex gender male female significant",
+    "a": "Not in Model 1 (−$131, p = 0.69). In Model 2 it becomes borderline (−$491, p = 0.047). Its importance in the boosting model is near zero, so we don't treat sex as a real driver.",
+    "s": [
+      7,
+      8
+    ],
+    "w": "Rajveer",
+    "backup": false
+  },
+  {
+    "q": "What regression diagnostics did we run?",
+    "k": "diagnostics assumptions checks tests vif shapiro breusch pagan residuals normality",
+    "a": "Multicollinearity: every VIF is between 1.00 and 1.65, well under 4, so no problem. Normality: Shapiro-Wilk p ≈ 8 × 10⁻²⁹, so the residuals are not normal. Heteroskedasticity: Breusch-Pagan p ≈ 1.6 × 10⁻²². We refit with HC3 robust standard errors, and the same variables stayed significant.",
+    "s": [],
+    "w": "Rajveer",
+    "backup": true
+  },
+  {
+    "q": "What is VIF and what did we find?",
+    "k": "vif variance inflation factor multicollinearity collinearity correlated predictors vif",
+    "a": "VIF (variance inflation factor) measures how much predictors overlap. The course rule treats VIF above 4 as a problem, fixed by dropping a variable. Ours are all between 1.00 and 1.65, so there is no multicollinearity.",
+    "s": [],
+    "w": "Rajveer",
+    "backup": true
+  },
+  {
+    "q": "What is heteroskedasticity and how did we fix it?",
+    "k": "heteroskedasticity heteroscedasticity breusch pagan robust standard errors hc3 fan variance",
+    "a": "Heteroskedasticity means the error variance isn't constant: our residuals fan out and cluster. The Breusch-Pagan test confirmed it (p ≈ 1.6 × 10⁻²²). The fix from class is robust standard errors. With HC3 the standard errors grew (smoker 413 → 578), but every conclusion stayed the same.",
+    "s": [],
+    "w": "Rajveer",
+    "backup": true
+  },
+  {
+    "q": "Why are the residuals not normal, and did we transform the data?",
+    "k": "normal normality shapiro wilk qq q-q residuals transform log box-cox skew",
+    "a": "Shapiro-Wilk gives p ≈ 8 × 10⁻²⁹ and the Q-Q plot bends in the upper tail, because costs are skewed and the model was missing the interaction. We did not log or Box-Cox transform expenses, so we could keep coefficients in plain dollars. A transform is a valid next step and should be named as a limitation.",
+    "s": [
+      9
+    ],
+    "w": "Mya",
+    "backup": false
+  },
+  {
+    "q": "What did Model 2 (the interaction model) show?",
+    "k": "model 2 interaction model results 0.864 r2 improve smoker_bmi30 19790 13400",
+    "a": "Model 2 adds a BMI 30+ dummy and the term smoker × BMI 30+. R² rises from 0.751 to 0.864, adjusted R² from 0.749 to 0.863, and AIC falls from 27,110 to 26,310. Smoking alone adds about $13,400. A smoker at BMI 30+ adds about $19,790 more on top (p < 0.001). BMI 30+ for non-smokers is about −$863.",
+    "s": [
+      8
+    ],
+    "w": "Rajveer",
+    "backup": false
+  },
+  {
+    "q": "How do we know the improvement is real and not just from adding variables?",
+    "k": "real improvement adjusted r2 aic bic overfitting adding variables justify",
+    "a": "Adjusted R² (0.749 → 0.863) penalizes extra variables, and it still rose sharply. AIC (27,110 → 26,310) and BIC (27,160 → 26,370) also fell, and lower is better. The interaction also gave the lowest test-set RMSE of any model ($4,463), so it predicts better on unseen data, too.",
+    "s": [
+      8,
+      9
+    ],
+    "w": "Rajveer",
+    "backup": false
+  },
+  {
+    "q": "Did we try continuous BMI instead of the 30 cutoff?",
+    "k": "continuous bmi model 3 formula smoker*bmi 1443 per point alternative",
+    "a": "Yes. With smoker × continuous BMI, each BMI point adds about $1,443 for smokers only, and BMI alone is not significant for non-smokers (p = 0.36). R² is 0.841, a bit below the threshold model's 0.864, which fits the sharp jump at 30.",
+    "s": [
+      8
+    ],
+    "w": "Rajveer",
+    "backup": false
+  },
+  {
+    "q": "How did we set up the train/test split?",
+    "k": "train test split 75 25 random_state 7 holdout validation setup",
+    "a": "75% training and 25% test, with random_state = 7, so 1,003 training rows. Every model was scored on that same test set, so the comparison is fair.",
+    "s": [
+      9
+    ],
+    "w": "Mya",
+    "backup": false
+  },
+  {
+    "q": "Why did the unpruned tree overfit?",
+    "k": "overfit overfitting unpruned full tree train rmse 279 memorize",
+    "a": "With no depth limit, the tree memorized the training data: training RMSE $279, but 3-fold cross-validated RMSE $6,556 and test RMSE $6,094. A huge gap between training and test error is the signature of overfitting.",
+    "s": [],
+    "w": "Rajveer",
+    "backup": true
+  },
+  {
+    "q": "What does the decision tree show?",
+    "k": "decision tree splits structure root depth 3 30.15 age 42.5 leaves show look like tree diagram",
+    "a": "The depth-3 tree splits on smoker first. For smokers, the next split is BMI ≤ 30.15: about $21,300 below and $41,800 above, then split by age. For non-smokers it splits on age at 42.5 instead. We never gave the tree an interaction term; it found the pattern itself.",
+    "s": [],
+    "w": "Rajveer",
+    "backup": true
+  },
+  {
+    "q": "How did we choose the tree depth / what is a hyperparameter?",
+    "k": "hyperparameter max_depth tuning pruning depth 4 grid search choose sweet spot",
+    "a": "max_depth is a hyperparameter: chosen before training, not learned from the data. We tried depths 1 to 9 and kept the lowest error, depth 4 with test RMSE $4,677. That is about 23% better than the unpruned tree's $6,094.",
+    "s": [],
+    "w": "Rajveer",
+    "backup": true
+  },
+  {
+    "q": "Isn't tuning on the test set a problem?",
+    "k": "tuning test set leakage validation set cross validation problem flaw criticism",
+    "a": "Fair point. Strictly, a hyperparameter should be tuned on a validation set or with cross-validation, keeping the test set untouched for the final score. We used the test set for simplicity. With cross-validation on training data the depth-3 tree scored about $4,637, so the conclusion doesn't change.",
+    "s": [],
+    "w": "Rajveer",
+    "backup": true
+  },
+  {
+    "q": "What is the bias-variance trade-off here?",
+    "k": "bias variance tradeoff trade-off underfit overfit shallow deep",
+    "a": "A shallow tree underfits (high bias) and a very deep tree memorizes noise (high variance). The error curve over depths 1–9 falls and then rises, with the best balance at depth 4. Ensembles attack the same trade-off: bagging cuts variance, boosting cuts bias.",
+    "s": [],
+    "w": "Rajveer",
+    "backup": true
+  },
+  {
+    "q": "What ensembles did we use and how did they do?",
+    "k": "ensemble ensembles bagging random forest boosting results rmse gradient",
+    "a": "Bagging (random forest using all 8 features): test RMSE $4,986. Random forest (3 random features per split): $4,858. Gradient boosting (500 trees, learning rate 0.01): $4,570, the best tree-based model. All beat the unpruned tree but only slightly beat the pruned single tree.",
+    "s": [],
+    "w": "Rajveer",
+    "backup": true
+  },
+  {
+    "q": "What is the difference between bagging and boosting?",
+    "k": "difference bagging boosting parallel sequential variance bias compare",
+    "a": "Bagging trains many trees in parallel on bootstrap samples and averages them, which reduces variance. Boosting trains trees in sequence, each one fixing the previous trees' errors, which reduces bias but can overfit. A random forest is bagging plus a random subset of features at each split, which makes the trees more diverse.",
+    "s": [],
+    "w": "Rajveer",
+    "backup": true
+  },
+  {
+    "q": "Why use ensembles of trees at all?",
+    "k": "why ensembles trees unstable diversity black box interpretability cost",
+    "a": "Single trees are unstable: a small change in the data gives a different tree. Averaging many different trees smooths that out. The cost is interpretability: 500 boosted trees are a black box, which is why we used variable importance, PDP and SHAP.",
+    "s": [
+      7
+    ],
+    "w": "Rajveer",
+    "backup": false
+  },
+  {
+    "q": "What does variable importance show?",
+    "k": "variable importance feature importance 70 percent smoker bmi age",
+    "a": "In the boosting model, smoker accounts for about 70% of importance, BMI about 18% and age about 11%. Children, sex and region are near zero. Importance shows how much a variable matters, not which direction.",
+    "s": [
+      7
+    ],
+    "w": "Rajveer",
+    "backup": false
+  },
+  {
+    "q": "What does the partial dependence plot show?",
+    "k": "partial dependence pdp plot direction age bmi smoker",
+    "a": "PDPs show direction. Predicted cost rises steadily with age, jumps around a BMI of 30, and steps up sharply for smokers. That matches the regression.",
+    "s": [],
+    "w": "Rajveer",
+    "backup": true
+  },
+  {
+    "q": "What is SHAP and what did it show?",
+    "k": "shap shapley explain summary beeswarm dependence what is",
+    "a": "SHAP explains a prediction as the base value (the average prediction) plus a push from each variable. In our summary plot, smoking has the widest spread: being a smoker pushes predictions up by roughly $13K–$25K. The BMI dependence plot shows BMI's push near zero for non-smokers and jumping past 30 for smokers, the same interaction.",
+    "s": [],
+    "w": "Rajveer",
+    "backup": true
+  },
+  {
+    "q": "What does SHAP add over variable importance?",
+    "k": "shap versus importance difference add better why both",
+    "a": "Variable importance gives one number per variable with no direction. SHAP shows direction (red = high value pushes up), how the effect varies across people (the interaction with smoking), and a per-person explanation of any single prediction.",
+    "s": [
+      7
+    ],
+    "w": "Rajveer",
+    "backup": false
+  },
+  {
+    "q": "What is the difference between global and local interpretability?",
+    "k": "global local interpretability difference lime force plot one person",
+    "a": "Global methods (variable importance, PDP) describe how the model behaves overall. Local methods (SHAP force plot, LIME) explain one specific prediction, for example why this one customer's cost is high. The explanation can differ for each person.",
+    "s": [
+      7
+    ],
+    "w": "Rajveer",
+    "backup": false
+  },
+  {
+    "q": "Who is the person in the local SHAP example?",
+    "k": "person local example force plot 53 36.9 row 1122 one customer",
+    "a": "The first training-set smoker with BMI above 35 (row 1122): a 53-year-old woman, BMI 36.9, smoker, 3 children, northwest. Starting from a base of about $13,289, smoking gives the biggest push up, high BMI a large push, age a moderate one, and the rest barely move it. The exact predicted value is in the notebook's force plot.",
+    "s": [],
+    "w": "Rajveer",
+    "backup": true
+  },
+  {
+    "q": "Which model predicts best?",
+    "k": "best model comparison rmse winner which predicts accuracy ranking",
+    "a": "On the same 25% test set (RMSE, lower is better): linear regression + interaction $4,463 (best), gradient boosting $4,570, depth-4 tree $4,677, random forest $4,858, bagging $4,986, and linear regression without the interaction $6,081 (worst).",
+    "s": [
+      9
+    ],
+    "w": "Mya",
+    "backup": false
+  },
+  {
+    "q": "Why did linear regression beat boosting?",
+    "k": "why linear beat boosting simple model complex win interaction",
+    "a": "The true pattern is mostly one clean interaction: smoker × BMI 30+. Once we gave the linear model that one term, it captured the pattern exactly with few parameters. The flexible ensembles had to approximate it and add some noise. Domain insight beat complexity, and the linear model stays fully explainable.",
+    "s": [
+      9
+    ],
+    "w": "Mya",
+    "backup": false
+  },
+  {
+    "q": "What is RMSE?",
+    "k": "rmse root mean squared error metric meaning evaluate",
+    "a": "Root mean squared error is roughly the typical size of a prediction miss, in dollars, with large misses penalized more. We report it on the held-out test set so it measures performance on data the model never saw.",
+    "s": [
+      9
+    ],
+    "w": "Mya",
+    "backup": false
+  },
+  {
+    "q": "Why do we trust the finding?",
+    "k": "trust robust triangulation three methods agree confidence",
+    "a": "Three methods with very different assumptions agree. Parametric regression gives +$19,790 for smoker × BMI 30+. A non-parametric tree splits on smoker, then BMI 30.15. A black-box boosting model explained with SHAP shows BMI's push jumping past 30 for smokers. When methods this different agree, the result isn't an artifact of one model.",
+    "s": [],
+    "w": "Mya",
+    "backup": true
+  },
+  {
+    "q": "Can we say smoking causes higher costs?",
+    "k": "causation cause causal causes correlation confound confounder omitted variable experiment",
+    "a": "No. This is observational data, so we show association, not proof of cause. Causation needs correlation, time order, and no omitted variable. Diet, exercise or income could drive smoking, BMI and costs together. Only a randomized experiment, or methods like difference-in-differences or propensity score matching, could get closer.",
+    "s": [
+      9
+    ],
+    "w": "Mya",
+    "backup": false
+  },
+  {
+    "q": "What are the limitations?",
+    "k": "limitations limits weakness caveats problems shortcomings future work next steps improve time future more data next",
+    "a": "A small sample (1,338). Observational data, so association, not causation. Skewed costs, so extreme cases drive part of the error, and the residuals stay non-normal. No log or Box-Cox transform. Tree depth was tuned on the test set. Next steps: a transform, cross-validated tuning and more data.",
+    "s": [
+      9
+    ],
+    "w": "Mya",
+    "backup": false
+  },
+  {
+    "q": "What should insurers do with this?",
+    "k": "insurers implications business recommendation action pricing wellness so what",
+    "a": "Price and target smoking and obesity together, not separately: the smoker-with-obesity group costs about $41,600 a year on average. Wellness and smoking-cessation programs aimed at smokers with BMI 30+ target the highest-cost group.",
+    "s": [
+      9
+    ],
+    "w": "Mya",
+    "backup": false
+  },
+  {
+    "q": "Which course concepts sit behind our analysis?",
+    "k": "concepts course budt704 class terms used theory",
+    "a": "Data types, records vs fields, dummy coding, prediction vs explanation, parametric vs non-parametric models, R² vs adjusted R², AIC/BIC, p-values, control variables vs interaction terms, VIF, heteroskedasticity and robust SE, non-normal errors, train/test split, k-fold CV, overfitting and pruning, hyperparameters, bagging vs boosting, random forests, global vs local interpretability (importance, PDP, SHAP), causation requirements and confounders, and Tufte's lie factor.",
+    "s": [
+      2,
+      7,
+      8,
+      9
+    ],
+    "w": "All",
+    "backup": false
+  },
+  {
+    "q": "Who presents which slides?",
+    "k": "who presents speaker order roles team members split",
+    "a": "Avneesh Bhattacharya: slides 1–2 (question and the data). Dev Patel: 3–4 (heatmap, smokers vs. non-smokers). Monodeep Chahal: 5–6 (age, the BMI finding). Rajveer S. Rao: 7–8 (what matters most, our model). Mya Cantillano: 9 (takeaways), then Q&A.",
+    "s": [
+      1
+    ],
+    "w": "All",
+    "backup": false
+  },
+  {
+    "q": "What tools and libraries did we use?",
+    "k": "tools libraries python software colab pandas statsmodels sklearn shap",
+    "a": "Python in Google Colab: pandas and numpy for data, seaborn, matplotlib and plotly for charts, scipy and statsmodels for regression and tests, scikit-learn for trees and ensembles, dmba and graphviz to draw the tree, and shap for SHAP.",
+    "s": [
+      2
+    ],
+    "w": "Avneesh",
+    "backup": false
+  },
+  {
+    "q": "How many smokers are in the data?",
+    "k": "how many smokers number count share percent proportion",
+    "a": "274 of the 1,338 people smoke, about 20%, or one in five. The other 1,064 are non-smokers.",
+    "s": [
+      4
+    ],
+    "w": "Dev",
+    "backup": false
+  },
+  {
+    "q": "Do children affect cost?",
+    "k": "children kids child number family dependents affect",
+    "a": "Only slightly. Correlation with cost is 0.07. In the regression, each child adds about $476 a year (p = 0.001), but in the boosting model children's importance is almost 0%. It's a small effect next to smoking, BMI and age.",
+    "s": [
+      3,
+      7
+    ],
+    "w": "Dev",
+    "backup": false
+  },
+  {
+    "q": "What does the 75% and 86% (R²) mean?",
+    "k": "r squared r2 75% 86% explained variance mean meaning calculated percent",
+    "a": "R² is the share of the differences in cost between people that the model accounts for. The basic regression explains 75% (R² 0.751). Adding the smoker-and-obese term raises it to 86% (R² 0.864). Adjusted R² (0.749 → 0.863) and AIC (27,110 → 26,310) confirm the gain is real.",
+    "s": [
+      8
+    ],
+    "w": "Rajveer",
+    "backup": false
+  },
+  {
+    "q": "What does a correlation of 0.30 mean?",
+    "k": "correlation 0.30 0.3 0.20 mean meaning heatmap scale strength",
+    "a": "Correlation runs from 0 (no straight-line link) to 1 (a perfect one). Age vs. cost is 0.30, a weak-to-moderate link, and BMI is 0.20, weaker. Weak correlations don't mean these factors don't matter. BMI's effect is strong for smokers and near zero for non-smokers, and an overall correlation averages that away.",
+    "s": [
+      3
+    ],
+    "w": "Dev",
+    "backup": false
+  },
+  {
+    "q": "What does the second bump in the histogram mean?",
+    "k": "second bump peak hump histogram 40000 tail right two groups bimodal",
+    "a": "The small second peak around $40,000 means a separate group of people with much higher costs. Slides 4–6 show who they are: mostly smokers, and especially obese smokers, who average $41,558 a year.",
+    "s": [
+      2,
+      4,
+      6
+    ],
+    "w": "Avneesh",
+    "backup": false
+  },
+  {
+    "q": "Were there missing values or data cleaning?",
+    "k": "missing values null na cleaning clean handle outliers",
+    "a": "No missing values in any of the 1,338 rows, so no rows were dropped or filled. The only preparation was turning sex, smoker and region into dummy variables. We kept the high-cost people because they are the story, not outliers to remove.",
+    "s": [
+      2
+    ],
+    "w": "Avneesh",
+    "backup": false
+  },
+  {
+    "q": "How was the chart on slide 2 made, and what concepts does it use?",
+    "k": "slide 2 chart diagram plot graph code made how concept histogram with kde curve most people pay a little. a few pay a lot.",
+    "a": "Histogram with KDE curve. sns.displot(insurance['expenses'], kind='hist', bins=30, kde=True). Summary numbers from insurance.describe(): median $9,382, mean $13,270. Concepts: Distribution of a continuous variable · right skew pulls the mean above the median, so the median is the fairer “typical” value · KDE = a smoothed estimate of the shape · the second bump hints at a hidden subgroup · data types: continuous (age, BMI, expenses), nominal (sex, region), binary (smoker), count (children); no missing values.",
+    "s": [
+      2
+    ],
+    "w": "Avneesh",
+    "backup": false,
+    "chartq": true
+  },
+  {
+    "q": "How was the chart on slide 3 made, and what concepts does it use?",
+    "k": "slide 3 chart diagram plot graph code made how concept correlation heatmap age and bmi alone don’t explain cost",
+    "a": "Correlation heatmap. corrmat = insurance[['age','bmi','children','expenses']].corr(), then sns.heatmap(corrmat, square=True, cmap='Blues', annot=True). Concepts: Pearson correlation: strength of a straight-line link, from −1 to +1 (all ours are positive) · only numeric columns, so smoker, sex and region are left out · correlation ≠ causation · an overall correlation averages across groups, so it can hide an interaction (BMI matters for smokers only).",
+    "s": [
+      3
+    ],
+    "w": "Dev",
+    "backup": false,
+    "chartq": true
+  },
+  {
+    "q": "How was the chart on slide 4 made, and what concepts does it use?",
+    "k": "slide 4 chart diagram plot graph code made how concept bar chart of group means smokers pay almost 4× more",
+    "a": "Bar chart of group means. sns.catplot(x='smoker', y='expenses', kind='bar', data=insurance, errorbar=None); numbers from insurance.groupby('smoker').expenses.agg(['mean','median','count']). We also drew a box plot (kind='box') to check the spread. Concepts: Comparing a continuous outcome across a binary variable · bars show the mean · bars start at $0, so the 3.8× gap is drawn to scale (Tufte: lie factor of 1, no chart junk) · smoker becomes the dummy variable smoker_yes in the models.",
+    "s": [
+      4
+    ],
+    "w": "Dev",
+    "backup": false,
+    "chartq": true
+  },
+  {
+    "q": "How was the chart on slide 5 made, and what concepts does it use?",
+    "k": "slide 5 chart diagram plot graph code made how concept scatter plot with color as a third variable older costs more. smokers cost most.",
+    "a": "Scatter plot with color as a third variable. sns.relplot(x='age', y='expenses', hue='smoker', data=insurance). Seaborn's default colors: blue = smoker, orange = non-smoker. Concepts: Scatter for two continuous variables · hue adds a third (categorical) variable · parallel upward bands = age adds cost about equally for everyone (an additive effect) · the split inside smokers that age can't explain points to an omitted variable, which turns out to be BMI.",
+    "s": [
+      5
+    ],
+    "w": "Monodeep",
+    "backup": false,
+    "chartq": true
+  },
+  {
+    "q": "How was the chart on slide 6 made, and what concepts does it use?",
+    "k": "slide 6 chart diagram plot graph code made how concept grouped bar chart (smoker × bmi group) smokers who are obese pay double",
+    "a": "Grouped bar chart (smoker × BMI group). insurance['bmi_group'] = np.where(insurance.bmi >= 30, 'BMI 30 or above', 'BMI below 30'), then sns.catplot(x='smoker', y='expenses', hue='bmi_group', kind='bar', errorbar=None), with means from groupby(['smoker','bmi_group']). Backed by sns.relplot(x='bmi', y='expenses', col='smoker') and sns.lmplot(x='bmi', y='expenses', hue='smoker'), whose regression lines are not parallel. Concepts: Turning a continuous variable into groups at a meaningful cutoff (BMI 30 = clinical obesity) · interaction effect: BMI's effect depends on smoking, so the bars change for smokers but not for non-smokers · non-parallel lines are the visual sign of an interaction · interaction term vs. control variable.",
+    "s": [
+      6
+    ],
+    "w": "Monodeep",
+    "backup": false,
+    "chartq": true
+  },
+  {
+    "q": "How was the chart on slide 7 made, and what concepts does it use?",
+    "k": "slide 7 chart diagram plot graph code made how concept horizontal bar chart of variable importance smoking matters most, by far",
+    "a": "Horizontal bar chart of variable importance. Train/test split: train_test_split(X, Y, test_size=0.25, random_state=7), with no interaction terms given (trees find them). Model: GradientBoostingRegressor(n_estimators=500, learning_rate=0.01). Chart: DTins_boost.feature_importances_ × 100, plotted with .plot(kind='barh'). Concepts: Ensembles: boosting builds trees one after another, each fixing the last one's errors (reduces bias); bagging and random forests average trees built in parallel (reduce variance) · non-parametric model · variable importance = global interpretability: it shows how much, not which direction (PDP and SHAP add direction) · test RMSE $4,570.",
+    "s": [
+      7
+    ],
+    "w": "Rajveer",
+    "backup": false,
+    "chartq": true
+  },
+  {
+    "q": "How was the chart on slide 8 made, and what concepts does it use?",
+    "k": "slide 8 chart diagram plot graph code made how concept stat cards from two regression models one extra factor makes the model better",
+    "a": "Stat cards from two regression models. Data dummy-coded with pd.get_dummies(..., drop_first=True) (baselines: female, non-smoker, northeast). Model 1: sm.OLS(y, X).fit() with all 8 predictors → R² 0.751. Model 2 adds bmi30 = (bmi ≥ 30) and smoker_bmi30 = smoker_yes × bmi30 → R² 0.864. Coefficient on smoker_bmi30: +$19,790, p < 0.001. Concepts: Parametric model: coefficients are read holding the other variables constant · interaction term · R² vs. adjusted R² (0.749 → 0.863) and AIC (27,110 → 26,310), so the gain isn't just from adding a variable · p < 0.05 · diagnostics: VIF all under 1.7 (no multicollinearity); Breusch-Pagan showed heteroskedasticity, fixed with HC3 robust standard errors (same conclusions); Shapiro-Wilk showed non-normal residuals.",
+    "s": [
+      8
+    ],
+    "w": "Rajveer",
+    "backup": false,
+    "chartq": true
+  },
+  {
+    "q": "How was the chart on slide 9 made, and what concepts does it use?",
+    "k": "slide 9 chart diagram plot graph code made how concept takeaway cards (summary of all results) what we learned",
+    "a": "Takeaway cards (summary of all results). Model comparison on the same 25% test set: np.sqrt(mean_squared_error(Y_test, predictions)) for each model, plotted with sns.barplot. Linear regression + interaction $4,463 · boosting $4,570 · decision tree (depth 4) $4,677 · random forest $4,858 · bagging $4,986 · linear regression without the interaction $6,081. Concepts: Train/test split and RMSE (typical size of a prediction miss, in dollars) · overfitting: the unpruned tree had train RMSE $279 but test RMSE $6,094 · simple + domain insight can beat complex models · limits: small sample; observational data shows association, not causation (needs correlation, time order, no omitted variable; diet or exercise could confound) · only a randomized experiment proves cause.",
+    "s": [
+      9
+    ],
+    "w": "Mya",
+    "backup": false,
+    "chartq": true
+  }
+]

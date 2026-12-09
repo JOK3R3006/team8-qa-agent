@@ -1,0 +1,43 @@
+{
+  "mcq": [
+    {"n": 1, "q": "Which is NOT a causation requirement?", "options": {"a": "correlation", "b": "X before Y", "c": "same units", "d": "no omitted variable"}, "answer": "c", "topic": "Causality", "quiz": false},
+    {"n": 2, "q": "Why randomize?", "options": {"a": "bigger data", "b": "remove bias", "c": "raise R²", "d": "cost"}, "answer": "b", "topic": "Causality", "quiz": false},
+    {"n": 3, "q": "Which model is non-parametric?", "options": {"a": "linear regression", "b": "logistic regression", "c": "KNN"}, "answer": "c", "topic": "Models", "quiz": false},
+    {"n": 4, "q": "Hyperparameters are tuned on:", "options": {"a": "training data", "b": "validation data", "c": "test data"}, "answer": "b", "topic": "Models", "quiz": false},
+    {"n": 5, "q": "Recall equals:", "options": {"a": "precision", "b": "specificity", "c": "sensitivity"}, "answer": "c", "topic": "Classification metrics", "quiz": false},
+    {"n": 6, "q": "A bank fraud model should prioritize:", "options": {"a": "precision", "b": "recall"}, "answer": "b", "topic": "Classification metrics", "quiz": false},
+    {"n": 7, "q": "Each point on an ROC curve is:", "options": {"a": "a record", "b": "a cutoff", "c": "a variable"}, "answer": "b", "topic": "ROC, gain and lift", "quiz": false},
+    {"n": 8, "q": "The best ROC curve is:", "options": {"a": "the diagonal", "b": "closest to the top-left", "c": "the flattest"}, "answer": "b", "topic": "ROC, gain and lift", "quiz": false},
+    {"n": 9, "q": "The best ROC cutoff is at:", "options": {"a": "the origin", "b": "the elbow", "c": "the top-right"}, "answer": "b", "topic": "ROC, gain and lift", "quiz": true},
+    {"n": 10, "q": "To get more recall you should:", "options": {"a": "raise the cutoff", "b": "lower the cutoff"}, "answer": "b", "topic": "ROC, gain and lift", "quiz": false},
+    {"n": 11, "q": "Why can decision trees cost less than logistic regression?", "options": {"a": "more accurate", "b": "they don't need all the x-variables", "c": "cheaper to train", "d": "all of the above"}, "answer": "b", "topic": "Decision trees", "quiz": true},
+    {"n": 12, "q": "What property of decision trees is lost when we create an ensemble of decision trees?", "options": {"a": "interpretability", "b": "accuracy", "c": "none", "d": "both"}, "answer": "a", "topic": "Ensembles", "quiz": true},
+    {"n": 13, "q": "Bagging reduces:", "options": {"a": "bias", "b": "variance"}, "answer": "b", "topic": "Ensembles", "quiz": false},
+    {"n": 14, "q": "Sequential models that fix the previous models' errors are:", "options": {"a": "bagging", "b": "boosting"}, "answer": "b", "topic": "Ensembles", "quiz": false},
+    {"n": 15, "q": "Why do ensembles use trees?", "options": {"a": "trees are stable", "b": "trees are unstable, which gives diversity"}, "answer": "b", "topic": "Ensembles", "quiz": false},
+    {"n": 16, "q": "Why do we need local interpretability? Why is global interpretability not enough?", "options": {"a": "the explanation of decisions can be different for each data point", "b": "local is easier to calculate", "c": "local is cost efficient", "d": "none"}, "answer": "a", "topic": "Interpretability", "quiz": true},
+    {"n": 17, "q": "\"Why was MY loan rejected?\" is answered by:", "options": {"a": "PDP", "b": "variable importance", "c": "SHAP"}, "answer": "c", "topic": "Interpretability", "quiz": false},
+    {"n": 18, "q": "Exhaustive search is:", "options": {"a": "fast", "b": "very slow"}, "answer": "b", "topic": "Variable selection", "quiz": true},
+    {"n": 19, "q": "Backward selection needs:", "options": {"a": "N > P", "b": "P > N"}, "answer": "a", "topic": "Variable selection", "quiz": false},
+    {"n": 20, "q": "If you add a useless variable:", "options": {"a": "R² falls", "b": "R² rises or stays the same, and adjusted R² can fall"}, "answer": "b", "topic": "Variable selection", "quiz": false},
+    {"n": 21, "q": "What is the most accurate metric for evaluating rules in association rules mining?", "options": {"a": "support", "b": "confidence", "c": "none", "d": "lift"}, "answer": "d", "topic": "Recommender systems", "quiz": true},
+    {"n": 22, "q": "A new item has no ratings. Which collaborative filtering works?", "options": {"a": "user-based", "b": "item-based", "c": "both", "d": "none"}, "answer": "d", "topic": "Recommender systems", "quiz": true},
+    {"n": 23, "q": "The most severe regression issue is:", "options": {"a": "heteroskedasticity", "b": "endogeneity"}, "answer": "b", "topic": "Linear regression", "quiz": false},
+    {"n": 24, "q": "An adversarial attack is:", "options": {"a": "an altered input that fools the model", "b": "a deepfake"}, "answer": "a", "topic": "Issues with AI", "quiz": false},
+    {"n": 25, "q": "In terms of a lift chart, a model is good:", "options": {"a": "if the bar heights fall sharply", "b": "if they fall slowly", "c": "if they are equal", "d": "if they are increasing"}, "answer": "a", "topic": "ROC, gain and lift", "quiz": true}
+  ],
+  "short": [
+    {"q": "What are the requirements for causation?", "a": "X is correlated with Y, X comes before Y, and there's no omitted variable explaining the link.", "topic": "Causality"},
+    {"q": "Why randomize?", "a": "It removes bias by spreading confounders evenly, so any difference in outcome comes from the treatment.", "topic": "Causality"},
+    {"q": "Parametric vs non-parametric?", "a": "Parametric models (regression) learn parameters and make many assumptions but are easy to interpret; non-parametric models (KNN, trees) make few assumptions and handle complex data.", "topic": "Models"},
+    {"q": "Parameter vs hyperparameter?", "a": "Parameters are learned from training data; hyperparameters are set before training and tuned on validation data.", "topic": "Models"},
+    {"q": "Precision vs recall?", "a": "Precision: of the predicted positives, how many are correct. Recall: of the actual positives, how many we caught.", "topic": "Classification metrics"},
+    {"q": "Sensitivity vs specificity?", "a": "Sensitivity is the true positive rate; specificity is the true negative rate.", "topic": "Classification metrics"},
+    {"q": "ROC curve: what is it, and when do you use it?", "a": "It plots TPR vs FPR across all cutoffs; use it to pick a cutoff or compare classifiers. The curve closest to the top-left is best.", "topic": "ROC, gain and lift"},
+    {"q": "Why decision trees?", "a": "They're easy to interpret and cost effective, since you don't need every variable to make a decision.", "topic": "Decision trees"},
+    {"q": "Bagging vs boosting?", "a": "Bagging trains models in parallel on random samples and reduces variance; boosting trains them one after another, each fixing the previous errors, and reduces bias.", "topic": "Ensembles"},
+    {"q": "Global vs local interpretability?", "a": "Global explains the model overall (variable importance, PDP); local explains a single prediction (SHAP), e.g., why one loan was rejected.", "topic": "Interpretability"},
+    {"q": "R² vs adjusted R²?", "a": "R² never drops when you add variables; adjusted R² penalizes useless ones.", "topic": "Variable selection"},
+    {"q": "Association rules vs collaborative filtering?", "a": "Association rules find items bought together; collaborative filtering predicts missing ratings from similar users or items.", "topic": "Recommender systems"}
+  ]
+}

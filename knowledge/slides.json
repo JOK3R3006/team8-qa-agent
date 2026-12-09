@@ -1,0 +1,128 @@
+[
+  {
+    "n": 1,
+    "id": "s1",
+    "title": "What really drives medical insurance costs?",
+    "section": "Cover",
+    "speaker": "Avneesh",
+    "onSlide": "Smoking drives costs. Smoking + obesity is where costs explode.",
+    "notes": "Speaker: Avneesh (about 25 seconds).\nHi everyone, we are Team 8. Our question is simple: what really drives how much a person's medical care costs in a year?\nHere is our answer up front, and the rest of the talk proves it: smoking is the single biggest driver of cost, and smoking combined with obesity, a BMI of 30 or more, is where costs really explode.\n\nBEHIND THE CHART (for Q&A, not timed)\nChart: No chart. Overall method\nCode: Our pipeline: exploratory charts with seaborn, then a parametric model (linear regression in statsmodels), then non-parametric models (decision tree, bagging, random forest, gradient boosting in scikit-learn), then interpretability (variable importance, PDP, SHAP).\nConcepts: Prediction vs. explanation (we do both: regression explains, test RMSE measures prediction) · data storytelling (Track 2): lead with the answer, then the proof",
+    "behind": {
+      "chart": "No chart. Overall method",
+      "code": "Our pipeline: exploratory charts with seaborn, then a parametric model (linear regression in statsmodels), then non-parametric models (decision tree, bagging, random forest, gradient boosting in scikit-learn), then interpretability (variable importance, PDP, SHAP).",
+      "concepts": "Prediction vs. explanation (we do both: regression explains, test RMSE measures prediction) · data storytelling (Track 2): lead with the answer, then the proof"
+    }
+  },
+  {
+    "n": 2,
+    "id": "s2",
+    "title": "Most people pay a little. A few pay a lot.",
+    "section": "The data · 1,338 people",
+    "speaker": "Avneesh",
+    "onSlide": "Histogram of yearly expenses. $9,382: half of people pay less than this a year. But some pay $40K–$60K. Who are they?",
+    "notes": "Speaker: Avneesh (about 45 seconds).\nFirst, our data. We used a public Kaggle dataset of medical insurance costs, insurance.csv. It has 1,338 people and seven fields: age (18 to 64), sex, BMI, number of children, whether they smoke, which of four US regions they live in, and our outcome, their yearly medical expenses. There were no missing values, so no cleaning was needed. We did all the analysis in Python.\nNow the outcome itself. The histogram is strongly right-skewed. Half of everyone pays less than $9,382 a year, the median. The average is higher, about $13,270, because a small group pulls it up. Look at the right side: there is a second bump around $40,000, and some people pay $40,000 to $60,000. A second bump like that usually means a separate group of people. So the question is: who are they? Dev will take it from here.\n\nBEHIND THE CHART (for Q&A, not timed)\nChart: Histogram with KDE curve\nCode: sns.displot(insurance['expenses'], kind='hist', bins=30, kde=True). Summary numbers from insurance.describe(): median $9,382, mean $13,270.\nConcepts: Distribution of a continuous variable · right skew pulls the mean above the median, so the median is the fairer “typical” value · KDE = a smoothed estimate of the shape · the second bump hints at a hidden subgroup · data types: continuous (age, BMI, expenses), nominal (sex, region), binary (smoker), count (children); no missing values",
+    "behind": {
+      "chart": "Histogram with KDE curve",
+      "code": "sns.displot(insurance['expenses'], kind='hist', bins=30, kde=True). Summary numbers from insurance.describe(): median $9,382, mean $13,270.",
+      "concepts": "Distribution of a continuous variable · right skew pulls the mean above the median, so the median is the fairer “typical” value · KDE = a smoothed estimate of the shape · the second bump hints at a hidden subgroup · data types: continuous (age, BMI, expenses), nominal (sex, region), binary (smoker), count (children); no missing values"
+    }
+  },
+  {
+    "n": 3,
+    "id": "s3",
+    "title": "Age and BMI alone don’t explain cost",
+    "section": "Heatmap",
+    "speaker": "Dev",
+    "onSlide": "Correlation heatmap. Age vs. cost 0.30, the strongest link and still weak. BMI 0.20. Children 0.07. 1 = perfect link, 0 = no link.",
+    "notes": "Speaker: Dev (about 40 seconds).\nThanks, Avneesh. Our first guess was age or BMI. This heatmap shows the correlation of each number with cost, where 1 is a perfect link and 0 is no link. Age is the strongest at only 0.30, BMI is 0.20 and children 0.07. All weak.\nBut weak does not mean unimportant. A correlation averages over everyone, so if BMI matters a lot for one group and not at all for another, the average hides it. That is exactly what we will find. Smoking is not in this chart because it is yes or no, so we look at it next.\n\nBEHIND THE CHART (for Q&A, not timed)\nChart: Correlation heatmap\nCode: corrmat = insurance[['age','bmi','children','expenses']].corr(), then sns.heatmap(corrmat, square=True, cmap='Blues', annot=True).\nConcepts: Pearson correlation: strength of a straight-line link, from −1 to +1 (all ours are positive) · only numeric columns, so smoker, sex and region are left out · correlation ≠ causation · an overall correlation averages across groups, so it can hide an interaction (BMI matters for smokers only)",
+    "behind": {
+      "chart": "Correlation heatmap",
+      "code": "corrmat = insurance[['age','bmi','children','expenses']].corr(), then sns.heatmap(corrmat, square=True, cmap='Blues', annot=True).",
+      "concepts": "Pearson correlation: strength of a straight-line link, from −1 to +1 (all ours are positive) · only numeric columns, so smoker, sex and region are left out · correlation ≠ causation · an overall correlation averages across groups, so it can hide an interaction (BMI matters for smokers only)"
+    }
+  },
+  {
+    "n": 4,
+    "id": "s4",
+    "title": "Smokers pay almost 4× more",
+    "section": "Smokers vs. non-smokers",
+    "speaker": "Dev",
+    "onSlide": "Bar chart. $32,050 average smoker per year. $8,434 average non-smoker per year. Only 274 of 1,338 people smoke.",
+    "notes": "Speaker: Dev (about 25 seconds).\nHere is the first big answer. The average smoker pays $32,050 a year, against $8,434 for a non-smoker. That is about 3.8 times as much.\nAnd smokers are a small group: only 274 of the 1,338 people, about one in five. So a small group of smokers explains much of that expensive tail we saw on slide 2. Monodeep will show you what splits that group.\n\nBEHIND THE CHART (for Q&A, not timed)\nChart: Bar chart of group means\nCode: sns.catplot(x='smoker', y='expenses', kind='bar', data=insurance, errorbar=None); numbers from insurance.groupby('smoker').expenses.agg(['mean','median','count']). We also drew a box plot (kind='box') to check the spread.\nConcepts: Comparing a continuous outcome across a binary variable · bars show the mean · bars start at $0, so the 3.8× gap is drawn to scale (Tufte: lie factor of 1, no chart junk) · smoker becomes the dummy variable smoker_yes in the models",
+    "behind": {
+      "chart": "Bar chart of group means",
+      "code": "sns.catplot(x='smoker', y='expenses', kind='bar', data=insurance, errorbar=None); numbers from insurance.groupby('smoker').expenses.agg(['mean','median','count']). We also drew a box plot (kind='box') to check the spread.",
+      "concepts": "Comparing a continuous outcome across a binary variable · bars show the mean · bars start at $0, so the 3.8× gap is drawn to scale (Tufte: lie factor of 1, no chart junk) · smoker becomes the dummy variable smoker_yes in the models"
+    }
+  },
+  {
+    "n": 5,
+    "id": "s5",
+    "title": "Older costs more. Smokers cost most.",
+    "section": "Age",
+    "speaker": "Monodeep",
+    "onSlide": "Scatter of expenses vs. age. Blue = smokers, orange = non-smokers. Older = costs more, for everyone. Smokers form two groups: one around $20K, one around $40K. Why?",
+    "notes": "Speaker: Monodeep (about 25 seconds).\nNow cost against age, with smokers in blue and non-smokers in orange. Two things stand out.\nFirst, every group slopes upward: older people cost more, whether they smoke or not.\nSecond, smokers split into two separate groups, one around $20,000 and one around $40,000, at every age. Age cannot explain that split, because both groups cover the same ages. So something else divides smokers. Why?\n\nBEHIND THE CHART (for Q&A, not timed)\nChart: Scatter plot with color as a third variable\nCode: sns.relplot(x='age', y='expenses', hue='smoker', data=insurance). Seaborn's default colors: blue = smoker, orange = non-smoker.\nConcepts: Scatter for two continuous variables · hue adds a third (categorical) variable · parallel upward bands = age adds cost about equally for everyone (an additive effect) · the split inside smokers that age can't explain points to an omitted variable, which turns out to be BMI",
+    "behind": {
+      "chart": "Scatter plot with color as a third variable",
+      "code": "sns.relplot(x='age', y='expenses', hue='smoker', data=insurance). Seaborn's default colors: blue = smoker, orange = non-smoker.",
+      "concepts": "Scatter for two continuous variables · hue adds a third (categorical) variable · parallel upward bands = age adds cost about equally for everyone (an additive effect) · the split inside smokers that age can't explain points to an omitted variable, which turns out to be BMI"
+    }
+  },
+  {
+    "n": 6,
+    "id": "s6",
+    "title": "Smokers who are obese pay double",
+    "section": "BMI · the main finding",
+    "speaker": "Monodeep",
+    "onSlide": "Bar chart by smoker and BMI group. $41,558 smokers who are obese (BMI 30+). $21,363 smokers who are not obese. Non-smokers: about $8K either way.",
+    "notes": "Speaker: Monodeep (about 35 seconds).\nThe answer is BMI. We split people at a BMI of 30, the medical cutoff for obesity. Smokers who are obese pay $41,558 a year on average, about double the $21,363 for smokers who are not obese.\nFor non-smokers, obesity barely changes anything: about $8,000 either way, $7,977 versus $8,843.\nSo obesity on its own is not the cost driver. It is obesity together with smoking. In statistics this is called an interaction: the effect of one factor depends on another. This is our main finding. Rajveer will now test this with our models.\n\nBEHIND THE CHART (for Q&A, not timed)\nChart: Grouped bar chart (smoker × BMI group)\nCode: insurance['bmi_group'] = np.where(insurance.bmi >= 30, 'BMI 30 or above', 'BMI below 30'), then sns.catplot(x='smoker', y='expenses', hue='bmi_group', kind='bar', errorbar=None), with means from groupby(['smoker','bmi_group']). Backed by sns.relplot(x='bmi', y='expenses', col='smoker') and sns.lmplot(x='bmi', y='expenses', hue='smoker'), whose regression lines are not parallel.\nConcepts: Turning a continuous variable into groups at a meaningful cutoff (BMI 30 = clinical obesity) · interaction effect: BMI's effect depends on smoking, so the bars change for smokers but not for non-smokers · non-parallel lines are the visual sign of an interaction · interaction term vs. control variable",
+    "behind": {
+      "chart": "Grouped bar chart (smoker × BMI group)",
+      "code": "insurance['bmi_group'] = np.where(insurance.bmi >= 30, 'BMI 30 or above', 'BMI below 30'), then sns.catplot(x='smoker', y='expenses', hue='bmi_group', kind='bar', errorbar=None), with means from groupby(['smoker','bmi_group']). Backed by sns.relplot(x='bmi', y='expenses', col='smoker') and sns.lmplot(x='bmi', y='expenses', hue='smoker'), whose regression lines are not parallel.",
+      "concepts": "Turning a continuous variable into groups at a meaningful cutoff (BMI 30 = clinical obesity) · interaction effect: BMI's effect depends on smoking, so the bars change for smokers but not for non-smokers · non-parallel lines are the visual sign of an interaction · interaction term vs. control variable"
+    }
+  },
+  {
+    "n": 7,
+    "id": "s7",
+    "title": "Smoking matters most, by far",
+    "section": "What matters most",
+    "speaker": "Rajveer",
+    "onSlide": "Variable importance chart. 70%: smoking's share of what drives cost. BMI 18%. Age 11%. Gender, region, kids: almost 0%.",
+    "notes": "Speaker: Rajveer (about 30 seconds).\nTo check this with machine learning, we trained a gradient boosting model, which is many decision trees combined, and asked which variables it relies on most. This is called variable importance.\nSmoking accounts for about 70 percent, BMI about 18 percent and age about 11 percent. Gender, region and number of children are almost zero. The model found the same story we saw in the charts, without us telling it.\n\nBEHIND THE CHART (for Q&A, not timed)\nChart: Horizontal bar chart of variable importance\nCode: Train/test split: train_test_split(X, Y, test_size=0.25, random_state=7), with no interaction terms given (trees find them). Model: GradientBoostingRegressor(n_estimators=500, learning_rate=0.01). Chart: DTins_boost.feature_importances_ × 100, plotted with .plot(kind='barh').\nConcepts: Ensembles: boosting builds trees one after another, each fixing the last one's errors (reduces bias); bagging and random forests average trees built in parallel (reduce variance) · non-parametric model · variable importance = global interpretability: it shows how much, not which direction (PDP and SHAP add direction) · test RMSE $4,570",
+    "behind": {
+      "chart": "Horizontal bar chart of variable importance",
+      "code": "Train/test split: train_test_split(X, Y, test_size=0.25, random_state=7), with no interaction terms given (trees find them). Model: GradientBoostingRegressor(n_estimators=500, learning_rate=0.01). Chart: DTins_boost.feature_importances_ × 100, plotted with .plot(kind='barh').",
+      "concepts": "Ensembles: boosting builds trees one after another, each fixing the last one's errors (reduces bias); bagging and random forests average trees built in parallel (reduce variance) · non-parametric model · variable importance = global interpretability: it shows how much, not which direction (PDP and SHAP add direction) · test RMSE $4,570"
+    }
+  },
+  {
+    "n": 8,
+    "id": "s8",
+    "title": "One extra factor makes the model better",
+    "section": "Our model",
+    "speaker": "Rajveer",
+    "onSlide": "We built a model to predict each person's cost, then added one factor: “smoker AND obese.” 75% of cost differences explained by the basic model. 86% explained after adding “smoker AND obese.” +$19,800 extra per year for smokers who are obese.",
+    "notes": "Speaker: Rajveer (about 40 seconds).\nFinally, we built a linear regression model to predict each person's cost. The basic model, using all six traits, explains 75 percent of the differences in cost. That is the R-squared of 0.751.\nThen we added just one extra factor: smoker AND obese, the interaction term. The model jumps to 86 percent, R-squared 0.864. Adjusted R-squared and AIC also improved, so this is real, not just from adding a variable.\nThe model says an obese smoker pays about $19,800 a year more, on top of what smoking alone adds, and that effect is highly significant. Mya will wrap up with what we learned.\n\nBEHIND THE CHART (for Q&A, not timed)\nChart: Stat cards from two regression models\nCode: Data dummy-coded with pd.get_dummies(..., drop_first=True) (baselines: female, non-smoker, northeast). Model 1: sm.OLS(y, X).fit() with all 8 predictors → R² 0.751. Model 2 adds bmi30 = (bmi ≥ 30) and smoker_bmi30 = smoker_yes × bmi30 → R² 0.864. Coefficient on smoker_bmi30: +$19,790, p < 0.001.\nConcepts: Parametric model: coefficients are read holding the other variables constant · interaction term · R² vs. adjusted R² (0.749 → 0.863) and AIC (27,110 → 26,310), so the gain isn't just from adding a variable · p < 0.05 · diagnostics: VIF all under 1.7 (no multicollinearity); Breusch-Pagan showed heteroskedasticity, fixed with HC3 robust standard errors (same conclusions); Shapiro-Wilk showed non-normal residuals",
+    "behind": {
+      "chart": "Stat cards from two regression models",
+      "code": "Data dummy-coded with pd.get_dummies(..., drop_first=True) (baselines: female, non-smoker, northeast). Model 1: sm.OLS(y, X).fit() with all 8 predictors → R² 0.751. Model 2 adds bmi30 = (bmi ≥ 30) and smoker_bmi30 = smoker_yes × bmi30 → R² 0.864. Coefficient on smoker_bmi30: +$19,790, p < 0.001.",
+      "concepts": "Parametric model: coefficients are read holding the other variables constant · interaction term · R² vs. adjusted R² (0.749 → 0.863) and AIC (27,110 → 26,310), so the gain isn't just from adding a variable · p < 0.05 · diagnostics: VIF all under 1.7 (no multicollinearity); Breusch-Pagan showed heteroskedasticity, fixed with HC3 robust standard errors (same conclusions); Shapiro-Wilk showed non-normal residuals"
+    }
+  },
+  {
+    "n": 9,
+    "id": "s9",
+    "title": "What we learned",
+    "section": "Takeaways",
+    "speaker": "Mya",
+    "onSlide": "01 Smoking is #1: smokers pay $32,050 a year vs. $8,434. 02 Smoking + obesity explodes cost: obese smokers pay $41,558, double other smokers. 03 Gender and region barely matter. 04 Simple can beat complex: one smart factor made our simple model the best. Limits: only 1,338 people · shows a link, not proof of cause.",
+    "notes": "Speaker: Mya (about 40 seconds).\nFour takeaways. One: smoking is the number one driver, almost 4 times the cost. Two: smoking plus obesity is where costs explode, $41,558, double other smokers. Three: gender and region barely matter. Four: simple can beat complex. With that one smart factor, our simple linear model predicted new data better than the complex models we tried, including random forests and boosting: about $4,460 average error against $4,570 for boosting.\nTwo limits: it is only 1,338 people, and it shows a link, not proof of cause, because something like diet or exercise could affect both. Thank you, we are happy to take questions.\n\nBEHIND THE CHART (for Q&A, not timed)\nChart: Takeaway cards (summary of all results)\nCode: Model comparison on the same 25% test set: np.sqrt(mean_squared_error(Y_test, predictions)) for each model, plotted with sns.barplot. Linear regression + interaction $4,463 · boosting $4,570 · decision tree (depth 4) $4,677 · random forest $4,858 · bagging $4,986 · linear regression without the interaction $6,081.\nConcepts: Train/test split and RMSE (typical size of a prediction miss, in dollars) · overfitting: the unpruned tree had train RMSE $279 but test RMSE $6,094 · simple + domain insight can beat complex models · limits: small sample; observational data shows association, not causation (needs correlation, time order, no omitted variable; diet or exercise could confound) · only a randomized experiment proves cause",
+    "behind": {
+      "chart": "Takeaway cards (summary of all results)",
+      "code": "Model comparison on the same 25% test set: np.sqrt(mean_squared_error(Y_test, predictions)) for each model, plotted with sns.barplot. Linear regression + interaction $4,463 · boosting $4,570 · decision tree (depth 4) $4,677 · random forest $4,858 · bagging $4,986 · linear regression without the interaction $6,081.",
+      "concepts": "Train/test split and RMSE (typical size of a prediction miss, in dollars) · overfitting: the unpruned tree had train RMSE $279 but test RMSE $6,094 · simple + domain insight can beat complex models · limits: small sample; observational data shows association, not causation (needs correlation, time order, no omitted variable; diet or exercise could confound) · only a randomized experiment proves cause"
+    }
+  }
+]
