@@ -9,6 +9,7 @@ study_guide_704.md and exam_practice.json come from the BUDT 704 Lean Study Guid
 (final exam: 25 conceptual questions in 40 minutes, MCQ plus 1-2 line short answers).
 """
 
+import difflib
 import json
 import re
 from pathlib import Path
@@ -113,7 +114,8 @@ def presenter_for(slide_numbers):
 _STOP = set(
     "a an the is are was were be been do does did we our us you your i me my what which who how why when where of to "
     "in on for and or with by at as it its this that these those can could should would there their them from about if "
-    "not any some much many more than then so just tell explain say give please".split()
+    "not any some much many more than then so just tell explain say give please use used using purpose "
+    "kind type thing things mean means show shows showed".split()
 )
 _SYN = {
     "cost": "expenses", "costs": "expenses", "charges": "expenses", "spending": "expenses", "price": "expenses",
@@ -151,9 +153,24 @@ _IDX = [
 ]
 
 
+_VOCAB = sorted(set().union(*(i["k"] | i["a"] for i in _IDX)))
+
+
+def _fix_typos(tokens):
+    """Map misspelled words to the closest known word (e.g. 'interpretabilitry' -> 'interpretability')."""
+    known = set(_VOCAB)
+    out = []
+    for w in tokens:
+        if w not in known and len(w) >= 5:
+            close = difflib.get_close_matches(w, _VOCAB, n=1, cutoff=0.85)
+            w = close[0] if close else w
+        out.append(w)
+    return out
+
+
 def offline_answer(question):
     """Best checked answer for a question, or None. Returns (bank_item, confident)."""
-    t = list(dict.fromkeys(_toks(question)))
+    t = list(dict.fromkeys(_fix_typos(_toks(question))))
     if not t:
         return None
     best = None

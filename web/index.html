@@ -1,0 +1,371 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Team 8 Q&amp;A Coach</title>
+<style>
+:root{
+  --bg:#f6f5f1;--panel:#ffffff;--ink:#1d1d1b;--muted:#6b6a64;--line:#e4e2da;
+  --accent:#c8102e;--accent-ink:#ffffff;--soft:#fbeff1;--chip:#f0eee8;
+  --good:#1f7a4d;--good-bg:#e6f4ec;--mid:#9a6700;--mid-bg:#fdf3dc;--bad:#b42318;--bad-bg:#fdecea;
+  --code:#f3f1ec;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#151514;--panel:#1e1e1c;--ink:#ecebe6;--muted:#a3a29b;--line:#33322f;
+  --accent:#ff5468;--accent-ink:#1a0005;--soft:#3a1d22;--chip:#2a2a27;
+  --good:#5cc995;--good-bg:#173527;--mid:#f0b94a;--mid-bg:#3a2e12;--bad:#ff7b6e;--bad-bg:#3d1b18;
+  --code:#262624;
+}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{background:var(--panel);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.top{max-width:980px;margin:0 auto;padding:14px 16px 0;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.logo{width:34px;height:34px;border-radius:9px;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font-weight:800}
+h1{font-size:17px;margin:0}
+.sub{color:var(--muted);font-size:13px}
+.status{margin-left:auto;font-size:12.5px;padding:5px 10px;border-radius:99px;background:var(--chip);color:var(--muted);display:flex;gap:6px;align-items:center}
+.status .dot{width:8px;height:8px;border-radius:50%;background:var(--mid)}
+.status.live .dot{background:var(--good)}
+nav{max-width:980px;margin:0 auto;padding:8px 16px 0;display:flex;gap:4px;overflow-x:auto}
+nav button{border:0;background:none;color:var(--muted);font:inherit;font-weight:600;padding:9px 14px;border-bottom:2.5px solid transparent;cursor:pointer;white-space:nowrap}
+nav button.on{color:var(--ink);border-color:var(--accent)}
+main{max-width:980px;margin:0 auto;padding:18px 16px 40px}
+.view{display:none}.view.on{display:block}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+button.btn{font:inherit;font-weight:600;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:8px 14px;border-radius:10px;cursor:pointer}
+button.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+button.btn:disabled{opacity:.5;cursor:default}
+select,textarea,input{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:9px 11px}
+textarea{width:100%;resize:vertical}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.chip{font-size:12px;padding:3px 9px;border-radius:99px;background:var(--chip);color:var(--muted)}
+.chip.p{background:var(--soft);color:var(--accent)}
+.chip.lnk{cursor:pointer}
+/* chat */
+#log{display:flex;flex-direction:column;gap:12px;min-height:200px;margin-bottom:14px}
+.msg{max-width:85%;padding:11px 14px;border-radius:14px;white-space:pre-wrap;word-wrap:break-word}
+.msg.me{align-self:flex-end;background:var(--accent);color:var(--accent-ink);border-bottom-right-radius:4px}
+.msg.bot{align-self:flex-start;background:var(--panel);border:1px solid var(--line);border-bottom-left-radius:4px}
+.mode{font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin-bottom:4px}
+.mode.live{color:var(--good)}
+.matched{font-size:12.5px;color:var(--muted);font-style:italic;margin-bottom:4px}
+.starters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.starters button{font:inherit;font-size:13.5px;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:99px;padding:6px 12px;cursor:pointer}
+.starters button:hover{border-color:var(--accent)}
+.composer{position:sticky;bottom:0;background:var(--bg);padding:10px 0 4px;display:flex;gap:8px}
+.composer textarea{min-height:46px;max-height:160px}
+.typing{color:var(--muted);font-style:italic}
+/* practice */
+.qhead{font-size:12.5px;color:var(--muted);margin-bottom:6px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.qtext{font-size:18px;font-weight:650;margin:2px 0 14px;white-space:pre-wrap}
+.opts{display:grid;gap:8px;margin-bottom:12px}
+.opt{text-align:left;font:inherit;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:10px;padding:10px 12px;cursor:pointer}
+.opt:hover:not(:disabled){border-color:var(--accent)}
+.opt.right{border-color:var(--good);background:var(--good-bg)}
+.opt.wrong{border-color:var(--bad);background:var(--bad-bg)}
+.fb{margin-top:14px;padding:12px 14px;border-radius:10px;background:var(--chip);white-space:pre-wrap}
+.verdict{display:inline-block;font-weight:700;font-size:12.5px;padding:3px 10px;border-radius:99px;margin-bottom:6px}
+.v-strong{background:var(--good-bg);color:var(--good)}.v-partly{background:var(--mid-bg);color:var(--mid)}.v-missed{background:var(--bad-bg);color:var(--bad)}
+.score{display:flex;gap:14px;font-size:13.5px;color:var(--muted);margin:12px 0}
+.score b{color:var(--ink)}
+.bar{height:5px;background:var(--chip);border-radius:9px;overflow:hidden;margin-bottom:14px}
+.bar i{display:block;height:100%;background:var(--accent);width:0;transition:width .3s}
+/* slides */
+.slides{display:grid;gap:12px}
+.slide h3{margin:0 0 2px;font-size:16px}
+.slide .meta{font-size:12.5px;color:var(--muted);margin-bottom:8px}
+.slide .on{font-weight:600;margin-bottom:8px;white-space:pre-wrap}
+.slide .notes{white-space:pre-wrap;color:var(--ink)}
+details{margin-top:10px}
+summary{cursor:pointer;font-weight:600;color:var(--accent)}
+.behind{margin-top:8px;display:grid;gap:6px;font-size:14px}
+code{background:var(--code);padding:2px 6px;border-radius:6px;font:13px/1.5 ui-monospace,Consolas,monospace;word-break:break-word}
+.muted{color:var(--muted)}
+.empty{color:var(--muted);text-align:center;padding:30px}
+@media (max-width:600px){.msg{max-width:95%}.status{margin-left:0}.qtext{font-size:16px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <div class="logo">8</div>
+    <div><h1>Team 8 Q&amp;A Coach</h1><div class="sub">BUDT 704 · What really drives medical insurance costs?</div></div>
+    <div class="status" id="status" title=""><span class="dot"></span><span id="statusText">Connecting…</span></div>
+  </div>
+  <nav>
+    <button data-v="chat" class="on">Ask the coach</button>
+    <button data-v="practice">Presentation practice</button>
+    <button data-v="exam">Final exam drill</button>
+    <button data-v="slides">Slides &amp; code</button>
+  </nav>
+</header>
+
+<main>
+  <!-- CHAT -->
+  <section class="view on" id="v-chat">
+    <div class="starters" id="starters"></div>
+    <div id="log"></div>
+    <div class="composer">
+      <textarea id="q" rows="1" placeholder="Ask about the presentation or the BUDT 704 final… (Enter to send)"></textarea>
+      <button class="btn primary" id="send">Send</button>
+    </div>
+    <div class="row" style="justify-content:space-between;margin-top:6px">
+      <span class="muted" style="font-size:12.5px">Answers end with the slides they come from and who presents them.</span>
+      <button class="btn" id="newchat" style="font-size:13px;padding:5px 10px">New conversation</button>
+    </div>
+  </section>
+
+  <!-- PRACTICE -->
+  <section class="view" id="v-practice">
+    <div class="row" style="margin-bottom:12px">
+      <label for="who" class="muted">Questions for</label>
+      <select id="who"></select>
+      <button class="btn" id="pstart">Shuffle &amp; restart</button>
+    </div>
+    <div id="pcard"></div>
+  </section>
+
+  <!-- EXAM -->
+  <section class="view" id="v-exam">
+    <div class="row" style="margin-bottom:12px">
+      <label for="etype" class="muted">Drill</label>
+      <select id="etype">
+        <option value="all">MCQs + short answers</option>
+        <option value="mcq">MCQs only (25)</option>
+        <option value="short">Short answers only (12)</option>
+      </select>
+      <button class="btn" id="estart">Shuffle &amp; restart</button>
+    </div>
+    <div id="ecard"></div>
+  </section>
+
+  <!-- SLIDES -->
+  <section class="view" id="v-slides">
+    <div class="row" style="margin-bottom:12px">
+      <label for="swho" class="muted">Presenter</label>
+      <select id="swho"></select>
+    </div>
+    <div class="slides" id="slideList"></div>
+  </section>
+</main>
+
+<script>
+const $ = s => document.querySelector(s);
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+let DATA = null, STATUS = {live:false};
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+async function post(url, body) {
+  const r = await fetch(url, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)});
+  if (!r.ok) throw new Error('HTTP ' + r.status);
+  return r.json();
+}
+
+/* tabs */
+document.querySelectorAll('nav button').forEach(b => b.onclick = () => showView(b.dataset.v));
+function showView(v) {
+  document.querySelectorAll('nav button').forEach(x => x.classList.toggle('on', x.dataset.v === v));
+  document.querySelectorAll('.view').forEach(x => x.classList.toggle('on', x.id === 'v-' + v));
+  try { localStorage.setItem('t8view', v); } catch (e) {}
+}
+
+function setStatus(s) {
+  STATUS = s;
+  $('#status').classList.toggle('live', s.live);
+  $('#statusText').textContent = s.live ? 'Live answers' : 'Checked answers only';
+  $('#status').title = s.live ? 'Answers come from the Claude agent.' : 'Live answers unavailable: ' + (s.reason || 'unknown');
+}
+
+function sourceChips(r) {
+  const c = el('div', 'chips');
+  (r.slides || []).forEach(n => { const x = el('span', 'chip lnk', 'Slide ' + n); x.onclick = () => jumpSlide(n); c.append(x); });
+  if (r.backup) c.append(el('span', 'chip', 'backup, from the notebook'));
+  if (r.guide) c.append(el('span', 'chip', 'study guide'));
+  if (r.presenter) c.append(el('span', 'chip p', 'Presenter: ' + r.presenter));
+  return c.children.length ? c : null;
+}
+
+/* ---------- chat ---------- */
+function addMsg(who, r) {
+  const m = el('div', 'msg ' + who);
+  if (who === 'me') { m.textContent = r; }
+  else {
+    m.append(el('div', 'mode' + (r.mode === 'Live answer' ? ' live' : ''), r.mode));
+    if (r.matched) m.append(el('div', 'matched', 'Closest question we prepared: ' + r.matched));
+    if (r.note) m.append(el('div', 'matched', r.note));
+    m.append(el('div', '', r.text));
+    const c = sourceChips(r); if (c) m.append(c);
+  }
+  $('#log').append(m);
+  m.scrollIntoView({behavior:'smooth', block:'end'});
+  return m;
+}
+async function ask(q) {
+  q = (q || '').trim(); if (!q) return;
+  $('#q').value = ''; $('#starters').style.display = 'none';
+  addMsg('me', q);
+  const wait = el('div', 'msg bot typing', STATUS.live ? 'Thinking…' : 'Looking it up…');
+  $('#log').append(wait); wait.scrollIntoView({block:'end'});
+  $('#send').disabled = true;
+  try { const r = await post('/api/chat', {q}); wait.remove(); addMsg('bot', r); }
+  catch (e) { wait.remove(); addMsg('bot', {mode:'Error', text:'The coach server stopped. Restart it with: py web.py'}); }
+  $('#send').disabled = false; $('#q').focus();
+  fetch('/api/status').then(r => r.json()).then(setStatus).catch(() => {});
+}
+$('#send').onclick = () => ask($('#q').value);
+$('#q').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); ask($('#q').value); } });
+$('#newchat').onclick = async () => {
+  $('#log').innerHTML = ''; $('#starters').style.display = '';
+  try { setStatus(await post('/api/reset', {})); } catch (e) {}
+};
+
+/* ---------- shared drill engine ---------- */
+function drill(root, items, title) {
+  let i = 0; const score = {strong:0, partly:0, missed:0};
+  const render = () => {
+    root.innerHTML = '';
+    const card = el('div', 'card');
+    const done = score.strong + score.partly + score.missed;
+    const sc = el('div', 'score');
+    sc.innerHTML = `<span><b>${score.strong}</b> strong</span><span><b>${score.partly}</b> partly</span><span><b>${score.missed}</b> missed</span>`;
+    if (i >= items.length) {
+      card.append(el('div', 'qtext', `${title} finished`), sc,
+        el('div', 'muted', done ? `You got ${score.strong} of ${done} fully right. Hit “Shuffle & restart” to go again.` : 'No questions answered.'));
+      root.append(card); return;
+    }
+    const it = items[i];
+    const bar = el('div', 'bar'); const fill = el('i'); fill.style.width = (i / items.length * 100) + '%'; bar.append(fill);
+    const head = el('div', 'qhead'); head.append(el('span', '', it.tag), el('span', '', `${i + 1} / ${items.length}`));
+    card.append(bar, head, el('div', 'qtext', it.q));
+    const fbBox = el('div');
+    const next = el('button', 'btn primary', i + 1 < items.length ? 'Next question' : 'See results');
+    next.onclick = () => { i++; render(); };
+    const finish = (verdict, nodes) => {
+      score[verdict]++;
+      fbBox.innerHTML = '';
+      const fb = el('div', 'fb'); nodes.forEach(n => n && fb.append(n));
+      fbBox.append(fb);
+      const r = el('div', 'row'); r.style.marginTop = '12px'; r.append(next); fbBox.append(r);
+      sc.innerHTML = `<span><b>${score.strong}</b> strong</span><span><b>${score.partly}</b> partly</span><span><b>${score.missed}</b> missed</span>`;
+      next.focus();
+    };
+    const modelNode = () => { const d = el('div'); d.append(el('b', '', 'Model answer: '), document.createTextNode(it.a)); const c = sourceChips(it.src || {}); if (c) d.append(c); return d; };
+
+    if (it.mcq) {
+      const opts = el('div', 'opts');
+      Object.entries(it.options).forEach(([k, v]) => {
+        const b = el('button', 'opt', `${k})  ${v}`);
+        b.onclick = async () => {
+          opts.querySelectorAll('button').forEach(x => { x.disabled = true; if (x.dataset.k === it.answer) x.classList.add('right'); });
+          const ok = k === it.answer;
+          if (!ok) b.classList.add('wrong');
+          const v1 = el('span', 'verdict ' + (ok ? 'v-strong' : 'v-missed'), ok ? 'Correct' : `Not quite: the answer is ${it.answer})`);
+          finish(ok ? 'strong' : 'missed', [v1, el('div', '', `${it.answer}) ${it.options[it.answer]}`)]);
+          if (!ok && STATUS.live) {
+            const why = el('div', 'typing', 'Asking the coach why…'); fbBox.firstChild.append(why);
+            try { const r = await post('/api/explain', {n: it.n, pick: k}); why.className = ''; why.style.marginTop = '8px'; why.textContent = r.text || ''; }
+            catch (e) { why.remove(); }
+          }
+        };
+        b.dataset.k = k; opts.append(b);
+      });
+      card.append(opts);
+    } else {
+      const ta = el('textarea'); ta.rows = 4; ta.placeholder = STATUS.live ? 'Type your answer, then “Grade me” (Claude grades it).' : 'Type or say your answer, then reveal the model answer and mark yourself.';
+      const go = el('button', 'btn primary', STATUS.live ? 'Grade me' : 'Reveal answer');
+      const skip = el('button', 'btn', 'Skip');
+      skip.onclick = () => { i++; render(); };
+      const selfMark = () => {
+        fbBox.innerHTML = '';
+        const fb = el('div', 'fb'); fb.append(modelNode());
+        const r = el('div', 'row'); r.style.marginTop = '10px'; r.append(el('span', 'muted', 'How did you do?'));
+        [['strong','Strong'],['partly','Partly'],['missed','Missed']].forEach(([v, t]) => { const b = el('button', 'btn', t); b.onclick = () => finish(v, [el('span', 'verdict v-' + v, t), modelNode()]); r.append(b); });
+        fb.append(r); fbBox.append(fb);
+      };
+      go.onclick = async () => {
+        const ans = ta.value.trim();
+        if (!STATUS.live || !ans) return selfMark();
+        go.disabled = true; skip.disabled = true; go.textContent = 'Grading…';
+        try {
+          const r = await post('/api/grade', {q: it.q, model: it.a, answer: ans});
+          if (!r.verdict) return selfMark();
+          const label = {strong:'Strong', partly:'Partly', missed:'Missed'}[r.verdict];
+          finish(r.verdict, [el('span', 'verdict v-' + r.verdict, label), r.feedback ? el('div', '', r.feedback) : null, el('hr'), modelNode()]);
+        } catch (e) { selfMark(); }
+        go.remove(); skip.remove();
+      };
+      const r = el('div', 'row'); r.style.marginTop = '10px'; r.append(go, skip);
+      card.append(ta, r);
+    }
+    card.append(fbBox, sc);
+    root.append(card);
+  };
+  render();
+}
+
+function startPractice() {
+  const who = $('#who').value;
+  const pool = DATA.bank.filter(b => !who || b.w === who || b.w === 'All');
+  const items = shuffle(pool).map(b => ({
+    q: b.q, a: b.a,
+    src: {slides: b.s, backup: b.backup},
+    tag: `For ${DATA.people[b.w]}` + (b.backup ? ' · backup, from the notebook' : b.s.length ? ` · slides ${b.s.join(', ')}` : '')
+  }));
+  drill($('#pcard'), items, 'Presentation practice');
+}
+function startExam() {
+  const t = $('#etype').value; let items = [];
+  if (t !== 'short') items = items.concat(DATA.mcq.map(m => ({mcq:true, n:m.n, q:m.q, options:m.options, answer:m.answer,
+    a:`${m.answer}) ${m.options[m.answer]}`, tag:`MCQ · ${m.topic}` + (m.quiz ? ' · from a past quiz' : '')})));
+  if (t !== 'mcq') items = items.concat(DATA.short.map(s => ({q:s.q, a:s.a, src:{guide:true}, tag:`Short answer (1–2 lines) · ${s.topic}`})));
+  drill($('#ecard'), shuffle(items), 'Final exam drill');
+}
+
+/* ---------- slides ---------- */
+function renderSlides() {
+  const who = $('#swho').value, list = $('#slideList'); list.innerHTML = '';
+  DATA.slides.filter(s => !who || s.speaker === who).forEach(s => {
+    const c = el('div', 'card slide'); c.id = 'slide-' + s.n;
+    c.append(el('h3', '', `${s.n}. ${s.title}`), el('div', 'meta', `${s.section} · ${s.presenter}`),
+             el('div', 'on', s.onSlide), el('div', 'notes', s.notes));
+    if (s.behind) {
+      const d = el('details'); d.append(el('summary', '', 'Behind the chart'));
+      const b = el('div', 'behind');
+      const r1 = el('div'); r1.append(el('b', '', 'Chart: '), document.createTextNode(s.behind.chart));
+      const r2 = el('div'); r2.append(el('b', '', 'Code: '), el('code', '', s.behind.code));
+      const r3 = el('div'); r3.append(el('b', '', 'Concepts: '), document.createTextNode(s.behind.concepts));
+      b.append(r1, r2, r3); d.append(b); c.append(d);
+    }
+    list.append(c);
+  });
+}
+function jumpSlide(n) {
+  $('#swho').value = ''; renderSlides(); showView('slides');
+  const t = document.getElementById('slide-' + n);
+  if (t) { t.scrollIntoView({behavior:'smooth', block:'start'}); t.style.outline = '2px solid var(--accent)'; setTimeout(() => t.style.outline = '', 1600); }
+}
+
+/* ---------- boot ---------- */
+(async () => {
+  try {
+    const [d, s] = await Promise.all([fetch('/api/data').then(r => r.json()), fetch('/api/status').then(r => r.json())]);
+    DATA = d; setStatus(s);
+  } catch (e) {
+    $('#statusText').textContent = 'Server not running';
+    $('#log').append(el('div', 'empty', 'Start the coach with: py web.py'));
+    return;
+  }
+  DATA.starters.forEach(q => { const b = el('button', '', q); b.onclick = () => ask(q); $('#starters').append(b); });
+  const opts = [['', 'Everyone']].concat(Object.entries(DATA.people).filter(([k]) => k !== 'All').map(([k, v]) => [k, v]));
+  ['#who', '#swho'].forEach(sel => opts.forEach(([k, v]) => { const o = el('option', '', v); o.value = k; $(sel).append(o); }));
+  $('#who').onchange = startPractice; $('#pstart').onclick = startPractice;
+  $('#etype').onchange = startExam; $('#estart').onclick = startExam;
+  $('#swho').onchange = renderSlides;
+  startPractice(); startExam(); renderSlides();
+  try { const v = localStorage.getItem('t8view'); if (v && document.getElementById('v-' + v)) showView(v); } catch (e) {}
+  $('#q').focus();
+})();
+</script>
+</body>
+</html>

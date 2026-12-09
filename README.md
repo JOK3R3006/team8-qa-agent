@@ -9,7 +9,19 @@ A terminal version of the Team 8 Q&A Coach artifact, built as a Claude agent. It
 
 Every command also works with `--offline`: no API calls, chat answers from the checked answers, and you mark yourself in practice.
 
-## Run it
+## Open the website (easiest)
+
+Double-click **`Start Coach.bat`**, or run:
+
+```bash
+py web.py            # opens http://localhost:8704 in your browser
+```
+
+The page has four tabs: **Ask the coach** (chat), **Presentation practice** (filter by presenter), **Final exam drill** (25 MCQs + 12 short answers) and **Slides & code**. Keep the black window open while you use it; close it to stop.
+
+It works straight away with the checked answers (top-right badge: "Checked answers only"). For live Claude answers and grading, do the setup below once; the badge then says "Live answers". Hover the badge to see why live answers are off.
+
+## Run it in the terminal
 
 You need Python 3.10 or newer.
 
